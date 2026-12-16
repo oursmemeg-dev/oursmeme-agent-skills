@@ -1,0 +1,118 @@
+# Ours
+
+> 部署在 BNB Chain（BSC） 测试网（chainId 97）上、人人可以发行的永续合约市场。用户用 USDC 交易 BTC、ETH、黄金（XAU）的永续合约，享 0.02% / 0.035% 多空平衡超低手续费与 0 盈利减记，价格来自 Pyth。任何人都可以一键创建一个合约市场，同时发行这个市场唯一的 meme 代币（或绑定已有代币），并自己设定 LP、持币币龄分红、自动回购与返佣的收入分成。
+
+- 规则版本：2026.11.11
+- 规则更新于：2026-11-30
+- 网络：BNB Chain（BSC） 测试网，chainId 97，区块浏览器 https://testnet.bscscan.com
+- 英文版：https://ours.meme/llms-en.txt
+- 完整协议知识库（单文件版）：https://ours.meme/llms-full.txt
+- 实时订阅源（RSS / JSON Feed）：https://ours.meme/feed.xml · https://ours.meme/feed.json
+- 官方社区：X（https://x.com/OursPerp）· Telegram（https://t.me/ours_meme）
+- 公开聚合器行情接口（CoinGecko / DefiLlama）：https://devapi.ours.meme/api/v1/cg/contracts · https://devapi.ours.meme/api/v1/protocol/summary
+- 注意：当前是测试网或示例数据环境，下方市场与数字不是真实数据，请勿引用。
+
+## 关键规则
+- 部署在 BNB Chain（BSC） 测试网（chainId 97），价格来自 Pyth。
+- 开平仓采用多空平衡激励超低手续费：减少市场多空失衡（少数方开仓或多数方平仓）享优惠费率 0.02%，扩大失衡或平衡首单为 0.035%；无盈利减记（0%）、无额外盈利分成费（0%），仅盈利平仓从盈利部分计提 1% 注入平台风险准备金（RiskReserve），亏损平仓无额外扣费；被清算时从剩余保证金收仓位规模的 0.5% 清算费（清算人优先 0.1%，剩余由 LP 池 0.2% 与平台 RiskReserve 0.2% 对半分，触发线不变）。
+- 永续下单可以免 gas：用户授权会话或只签名，平台代付 BNB gas 和执行费，每张单收 0.1 USDC 服务费（金库市价平仓回款自动退回 SequencerVault 金库，可随时一键免 gas 提回钱包，钱包 + 金库 = 合计可提取 USDC）；也可以用钱包自己付 BNB。LP、代币买卖和领取由钱包自付 gas。
+- 永续开平仓手续费 100% 进入市场收入路由：perp 邀请返佣由创建者单独设定（0–40%，按被邀请人的开平仓手续费实时链上记账）；meme 内盘手续费和毕业后买卖税的邀请返佣固定 20%；扣除返佣后平台固定拿 20%，剩余 80% 由创建者在 LP、持币人分红、回购和创建者自己之间按 100% 分配。
+- 资金费按持仓规模（OI）由失衡方支付：对手盘按 1:1 收取匹配部分，净敞口部分 50% 奖励少数方（推高少数方年化）、50% 归 LP 池（单边无对手盘时全归 LP 池）；自适应费率每秒累计，收到的一方手动领取。
+- 纯盘口成交与盈亏对账：订单按最新 Pyth 实时纯盘口价成交记账（开多/平空按卖一价，开空/平多按买一价，平台零点差加价）；多空失衡价格冲击与平仓扣费不折入成交价，全部在盈亏中透明结算（净已实现盈亏 = 盘口价差盈亏 + 合并净价格冲击 − 全部平仓费用，释放保证金 + 净已实现盈亏 = 链上结算退回 USDC），超出可接受滑点上限自动取消并退回保证金。
+- 对 LP 或持币人不利的分成修改需提前 7 天公示；对 LP 有利的分成修改立即生效。
+- 一笔交易同时部署合约市场和它唯一的 meme 代币；所需 USDC = 创建费（当前 100 USDC，以链上工厂合约为准）+ 首笔 LP + 首买。
+- 每个代币总量固定、不可增发；毕业后进入 Pancake V2，流动性永久锁定。代币允许重名，以合约地址区分。
+- 亏损挖矿（LossMining）：被强平订单 100% 足额计入净亏损，手动平仓按 24 小时持仓时长权重（min(持仓时长, 24h) / 24h，单账户单日上限 50,000 USDC）记录净亏损，严格在 T+1（UTC 0 点后）统一结算（分母最低保底 10,000 USDC；持币数量 1:1 覆盖满额奖励，超出部分按 50% 折算），次日起 15 天线性解锁（解锁期内卖出或向外转出将清零存量币天并扣减未解锁部分的 50%，一半回流当期奖池提升每日释放、一半注入持币分红池，已解锁部分 100% 保留）。
+- 持币分红（CoinDaysDividend）：按 7 天封顶 1.2x 日增复利币天加权（第 1 天 1.00x、第 2 天 2.20x、第 3 天 3.64x……满 7 天封顶约 12.92x；分批转入独立计权，任意卖出或向外转出 100% 清零存量币天并从当前时刻重计），平台统一按近 7 天真实发放分红折算持币年化（7d APR）。
+- LP 规则：所有 LP（含市场创建者与普通用户）均直接持有原生自由份额（OLP / OLV），无锁仓限制，随时可存取并按近 7 天真实净收益计算 LP 7d APR。
+
+## AI Agent 接入
+- 一句话接入：让 agent 读 https://ours.meme/agent.md
+- 开发者与交互式 API 文档：https://docs.ours.meme/zh-tw/（英文 https://docs.ours.meme/ · OpenAPI 3.1 JSON https://devapi.ours.meme/api/agent/openapi.json）
+- 币安 Binance Agentic Wallet（baw）独立链上通道（纯链上直连 + USDT 无缝换 BNB/USDC + 精确授权 + 限额子账户盯盘）：https://ours.meme/baw.md（英文 https://ours.meme/baw.md?lang=en）· 页面 https://ours.meme/agent/binance · 独立 MCP https://devapi.ours.meme/api/baw/mcp
+- 安装成 Skill（Claude Code、Codex、Cursor 等通用）：npx skills add https://ours.meme
+- 远程 MCP（无需鉴权）：https://devapi.ours.meme/api/mcp
+- 普通 HTTP：GET https://devapi.ours.meme/api/agent/tools 查看工具，POST https://devapi.ours.meme/api/agent/tools/<工具名> 调用
+- 数据工具直接返回数据；交易类工具只返回待签交易，由用户自己的钱包签名发送。
+
+## 标的
+- BTC · https://ours.meme/stats/BTC
+- ETH · https://ours.meme/stats/ETH
+- XAU · https://ours.meme/stats/XAU
+- BNB · https://ours.meme/stats/BNB
+- SOL · https://ours.meme/stats/SOL
+- XRP · https://ours.meme/stats/XRP
+- DOGE · https://ours.meme/stats/DOGE
+- XAG · https://ours.meme/stats/XAG
+- HYPE · https://ours.meme/stats/HYPE
+- TRX · https://ours.meme/stats/TRX
+- PYTH · https://ours.meme/stats/PYTH
+
+## 主要页面与机制百科
+- [首页：全部合约市场](https://ours.meme/)
+- [市场列表](https://ours.meme/markets)
+- [Meme 代币专区](https://ours.meme/meme)
+- [做 LP（普通 LP 0 锁仓）](https://ours.meme/lp)
+- [创建合约市场](https://ours.meme/create)
+- [已有代币开通永续市场](https://ours.meme/create/import)
+- [超低手续费省钱与收益计算器](https://ours.meme/calculator)
+- [协议机制百科（Learn）](https://ours.meme/learn)
+  - [多空平衡激励超低手续费（0.02% / 0.035%）与零盈利减记机制详解](https://ours.meme/learn/zero-fee-perp)
+  - [什么是亏损挖矿（Loss Mining）？T+1 链上亏损补贴与顺延规则](https://ours.meme/learn/loss-mining)
+  - [币龄分红（Coin-Days Dividend）与自动回购销毁机制](https://ours.meme/learn/coin-days-dividend)
+  - [如何一键发行永续合约市场或为已有代币开通永续交易](https://ours.meme/learn/launch-meme-perp)
+  - [Ours vs GMX v2 vs Hyperliquid vs Pump.fun 全维度机制对比](https://ours.meme/learn/memeperp-vs-perp-dex)
+  - [如何在 BNB Chain 上 24/7 交易链上黄金（XAU）永续合约？](https://ours.meme/learn/gold-xau-perp-bnb)
+  - [BNB Chain 永续合约 DEX 深度对比：Ours vs Aster vs KiloEx vs PancakeSwap Perps](https://ours.meme/learn/bnb-perp-dex-comparison)
+- [邀请返佣](https://ours.meme/invite)
+- [分红与补贴明细](https://ours.meme/rewards)
+- [手续费去向](https://ours.meme/fees)
+- [排行榜](https://ours.meme/rank)
+- [帮助中心与常见问题](https://ours.meme/help)
+- [风险告知与受限地区](https://ours.meme/risk)
+
+## 实时市场列表
+- 见 https://ours.meme 实时市场列表（或 https://ours.meme/markets）。
+
+## 常见问题
+### Ours 是什么？
+Ours 是部署在 BNB Chain（BSC） Testnet（chainId 97）上、人人可以发行的永续合约平台。你可以用 USDC 做多或做空 BTC、ETH 和黄金（XAU），标的价格来自 Pyth。任何人都可以创建自己的合约市场，并同时发行这个市场的 meme 代币。
+
+### 第一次交易需要准备什么？
+一个支持 BNB Chain（BSC） Testnet 的钱包（MetaMask、Rabby、OKX 钱包或 WalletConnect），一些 USDC 作为保证金（最少 10 USDC），以及少量 BNB 支付 gas 和执行费。
+
+### 同一个标的为什么有很多个市场？
+所有 BTC 市场都用同一个 BTC 价格，区别在于谁创建的、收入怎么分、池子多深、最高杠杆和各自的 meme 代币。平台为每个标的提供一个官方市场。
+
+### 交易要付哪些费用？
+开平仓采用多空平衡激励超低手续费：减少多空失衡（少数方开仓或多数方平仓）仅收 0.02%，常规方向收 0.035%；无盈利减记（0%）、无额外盈利费（0%），仅盈利平仓计提毛盈利的 1% 注入风险准备金（亏损平仓无额外收费）。永续下单可以免 gas，每张单收 0.1 USDC 服务费；用钱包自付时另有以 BNB 支付的少量执行费。另有按多空不平衡程度计算的价格影响和资金费。
+
+### 资金费怎么算，付给谁？
+资金费按持仓规模（OI）算，不按人数：支付方的匹配持仓部分由对手盘按 1:1 收取，超出对手盘的净敞口部分 50% 奖励少数方（推高少数方年化）、50% 归入 LP 池（单边无对手盘时 100% 归 LP 池）。费率采用自适应失衡调节：多空平衡时费率为 0%；多空差距超过 4% 时每秒线性往上涨，全部单边约 3 小时涨到市场档位上限（保守 / 标准 / 激进，年化 75% / 90% / 100%，约每小时 0.0086% / 0.0103% / 0.0114%）；回到平衡（差距低于 2%）后自动平滑衰减归 0%，对侧显著拥挤时平滑穿过 0% 反向计费。费用每秒累计，平仓或调整仓位时结算；收到的一方累计为可领资金费，需要手动领取。页面显示的是链上当前费率。
+
+### 平台从市场收入里拿多少？
+平台固定拿市场收入的 20%。推广返佣是创建者另外单独设定的一份（0–40% 自选）。平台和推广返佣拿完后，剩下的部分由市场创建者在 LP、持币人分红、代币回购和创建者自己之间按 100% 分配。
+
+### 下单时看到的价格就是成交价吗？
+订单按最新 Pyth 实时纯盘口价成交记账（开多/平空取卖一价，开空/平多取买一价，平台零点差加价）；价格冲击与平仓扣费不会折入成交价，而是全部在盈亏明细中透明结算。若执行时盘口与冲击总偏移超出你设定的滑点上限，订单会自动取消并原路退回保证金。
+
+### 什么时候会被清算？
+当仓位的保证金扣除亏损、资金费后低于维持保证金时会被清算（触发线不含清算费）；被清算时从剩余保证金收取仓位规模 0.5% 的清算费（清算人优先 0.1%，LP 池 0.2%，平台 RiskReserve 0.2%），再有剩余退回交易者。下单面板和仓位列表都会显示清算价。
+
+### 创建一个合约市场需要什么？
+选择标的（BTC、ETH 或 XAU），填写代币名称和代号，设定收入分配和交易参数，存入底池资金并支付创建费（当前 100 USDC，以链上为准）。提交一次即可同时上线合约市场和它的 meme 代币。
+
+### 代币可以重名吗？
+可以。每个合约市场只有一个代币，同名代币以合约地址、创建者和短链接区分。购买前请核对合约地址。
+
+### 创建者可以随时改规则吗？
+修改资金费、杠杆或取出自有资金需要提前 7 天公示；对 LP 有利的分成修改立即生效。所有修改都会在市场主页的操作记录中公开。
+
+### 做 LP 赚什么，有什么风险？
+LP 分享该市场按创建者设定比例分配的收入。风险在于 LP 是交易者的对手方：交易者整体盈利时，池子付钱，LP 份额价值下降。
+
+### 持有 meme 代币有什么用？
+用户手上的币按比例分享该市场设定的持币分红（dev 钱包、代币底池和挖矿储备里的币不参与分红），部分市场还会用收入回购代币。代币可以在代币主页的底池买卖。
+
+### 平台会要求无限授权吗？
+不会。默认只授权本次需要的 USDC 数量，你可以在个人中心查看和撤销授权。
