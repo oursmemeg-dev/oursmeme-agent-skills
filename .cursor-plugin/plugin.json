@@ -2,7 +2,7 @@
   "name": "oursmeme",
   "displayName": "OursMeme Perpetual DEX & Launchpad MCP",
   "version": "1.0.0",
-  "description": "Permissionless 0-fee perp launchpad on BNB Chain where anyone can launch their own BTC/ETH/Gold perp market in minutes and route fees to holders/LPs/creators. Includes 48 general MCP tools, 50 Binance Agentic Wallet MCP tools, and 2 Agent Skills.",
+  "description": "Ours v1 isolated perpetuals (OLP/OLV) on BNB Chain across BTC, ETH, BNB, SOL, and 24/7 Gold (XAU) with 0.02%/0.035% OI-balancing fees (or 2.5 bps spread mode) and 0% profit haircut. Includes 48 general MCP tools, 50 Binance Agentic Wallet MCP tools, and 2 Agent Skills.",
   "author": {
     "name": "OursMeme",
     "email": "oursmemeg@gmail.com",

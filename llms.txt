@@ -43,7 +43,6 @@
 - SOL · https://ours.meme/stats/SOL
 - XRP · https://ours.meme/stats/XRP
 - DOGE · https://ours.meme/stats/DOGE
-- XAG · https://ours.meme/stats/XAG
 - HYPE · https://ours.meme/stats/HYPE
 - TRX · https://ours.meme/stats/TRX
 - PYTH · https://ours.meme/stats/PYTH
