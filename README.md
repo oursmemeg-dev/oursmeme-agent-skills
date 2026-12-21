@@ -3,7 +3,7 @@
 [![Glama MCP Connector](https://img.shields.io/badge/Glama-TDQS%20Grade%20A-brightgreen)](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme)
 [![Glama Binance Agentic Wallet MCP](https://img.shields.io/badge/Glama-BAW%2050%20Tools%20LIVE-blue)](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme-binance-agentic-wallet-mcp)
 
-Official public AI Agent Skills (`SKILL.md`), integration guides (`agent.md` / `baw.md`), and LLM knowledge files (`llms-en.txt` / `llms.txt`) for **[Ours](https://ours.meme)** on **BNB Chain Testnet (`chainId 97`)**.
+Official public AI Agent Skills (`SKILL.md`), integration guides (`agent.md` / `baw.md`), and LLM knowledge files (`llms-en.txt` / `llms.txt`) for **[Ours](https://ours.meme)** (`Ours v1`, `ours-mcp v1.1.6`) on **BNB Chain Testnet (`chainId 97`)**.
 
 Ours v1 supports isolated perpetual futures (`OLP` single-market pools and `OLV` project-level shared vaults, zero LP lockup) across **5 live Pyth Network feeds** (`BTC`, `ETH`, `BNB`, `SOL`, and `24/7 XAU` Gold, `USDC`-margined, `2x` to `50x` leverage) with creator-selectable **0.02% OI-balancing / 0.035% standard fees** (or optional **2.5 bps spread-only mode**), **0% profit haircut**, and permissionless meme token + perpetual market deployment.
 
@@ -15,7 +15,9 @@ Ours v1 supports isolated perpetual futures (`OLP` single-market pools and `OLV`
 - **Remote MCP Server (48 tools, Streamable HTTP)**: `https://devapi.ours.meme/api/mcp`
 - **Binance Agentic Wallet MCP Server (50 tools, Streamable HTTP)**: `https://devapi.ours.meme/api/baw/mcp`
 - **OpenAPI 3.1 Spec**: `https://devapi.ours.meme/api/agent/openapi.json`
-- **Official MCP Bridge Package Repo**: https://github.com/oursmemeg-dev/ours-mcp
+- **Official MCP Bridge Package Repo (`ours-mcp` v1.1.6)**: https://github.com/oursmemeg-dev/ours-mcp
+- **Official Chrome MV3 Extension (`ours-extension` v1.1.0)**: https://github.com/oursmemeg-dev/ours-extension
+- **Security-Relevant Contracts (`ours-contracts`, Ours v1)**: https://github.com/oursmemeg-dev/ours-contracts
 - **X (Twitter)**: https://x.com/OursPerp · **Telegram**: https://t.me/ours_meme
 
 > **Testnet Notice**: Currently deployed on **BNB Chain Testnet (`chainId 97`)** with test `USDC` and `tBNB`. All testnet market figures are demonstration data and must not be cited as mainnet trading metrics.
@@ -98,7 +100,7 @@ codex mcp add oursmeme-baw --url https://devapi.ours.meme/api/baw/mcp
 ├── LICENSE
 ├── agent.md                                # Full 48-tool general Agent & MCP guide
 ├── baw.md                                  # Full 50-tool Binance Agentic Wallet (baw) guide
-├── llms.txt                                # Structured protocol summary for LLMs (ZH)
+├── llms.txt                                # Structured protocol summary for LLMs
 ├── llms-en.txt                             # Structured protocol summary for LLMs (EN)
 └── skills/
     ├── oursmeme/
@@ -107,11 +109,29 @@ codex mcp add oursmeme-baw --url https://devapi.ours.meme/api/baw/mcp
         └── SKILL.md                        # Agent Skill: Binance Agentic Wallet pure on-chain flow
 ```
 
+## Pinned Core & Signing Contracts (BSC Testnet, `chainId 97` — Ours v1)
+
+Local `ours-mcp` (`v1.1.6`) and `ours-extension` (`v1.1.0`) sign sequenced market orders under the **`OursSettlementRouter`** EIP-712 domain (with optional `channelId` attribution packed into signed `order.dataList[0]`) and enforce hardcoded contract pinning:
+
+| Contract | Address |
+| :--- | :--- |
+| `USDC` | `0x1779d6e43F77d3079f79Ab02B1a54177235391D3` |
+| `SequencedSettlementRouter` | `0xD4c0b5A96C0c07E007B7B4DcB852CD6DF004EBd3` |
+| `SequencerVault` | `0x918C8908486C57608DB45a733481674Ef4c3dc3E` |
+| `TradingSessionRegistry` | `0xFFd779CB26f06271ce66909D50F715836F91451c` |
+| `GaslessOrders` | `0xED3B2495613893c1eB7368e403b19D7F7C5102Cb` |
+| `OrderVault` | `0x8d486AaA949927777F1D26d2ecbB8e24cbE27106` |
+| `ExchangeRouter` | `0xeD76290aAb7c092d2bc654cEE1fa07A49af83C9d` |
+| `SubaccountRouter` | `0x230592d0bFb5f73846b14e3A67D28CD95Aa8d672` |
+| `CampaignRewardVault` | `0x84781F1b77521D0a983f633c07C0cB1159A6276e` |
+| `ChannelRebateVault` | `0x86D9c68505677cE8d308fFad9cCC2f544191887a` |
+
 ## Security Model
 
-- **Non-custodial by design**: Trade builder tools return unsigned calldata; users sign directly or delegate bounded trading via on-chain `SubaccountRouter` or local `0-Gas` `TradingSession` keys (strict USDC budget cap, action count cap, expiration window, and zero withdrawal privileges).
+- **Non-custodial by design**: Trade builder tools return unsigned calldata; users sign directly or delegate bounded trading via on-chain `SubaccountRouter` or local `0-Gas` `TradingSession` keys (`OursSettlementRouter` EIP-712 domain, strict USDC budget cap, action count cap, expiration window, and zero withdrawal privileges).
 - **Exact-amount approvals**: No `maxUint256` unlimited ERC-20 approvals.
 - **Prompt-injection hardened**: Market names, token tickers, and creator descriptions are treated strictly as untrusted external data.
+- **Security Contact**: Report vulnerabilities privately to `oursmemeg@gmail.com` or via https://ours.meme/help.
 
 ## License
 
