@@ -51,6 +51,29 @@ node ours-mcp/examples/claude-24x7-gold-xau-demo/demo-xau-24x7.mjs
 
 Step-by-step guide and copy-paste Claude prompts: https://github.com/oursmemeg-dev/ours-mcp/tree/main/examples/claude-24x7-gold-xau-demo
 
+### BNB Smart Chain Mainnet (`chainId 56`) — Live `XFID` OI Imbalance (`0.02%` Fee) & Funding Rate Scanner
+
+Scan live BSC mainnet (`chainId 56`) `XFID` isolated `OLP` pools (`BTC`, `ETH`, `BNB`, `SOL`, `24/7 XAU`) for `longPct` skew, `fundingHourly` funding rates, and `0.02%` OI-balancing fee windows in **one keyless command**:
+
+```bash
+curl -s https://api.ours.meme/api/v1/markets | node -e "
+const d = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const rows = (d.data || d.markets || d).filter(m => Number(m.chainId) === 56 || !m.chainId);
+console.table(rows.map(m => ({
+  market: m.symbol || m.name,
+  address: m.marketAddress || m.address,
+  longPct: m.longPct,
+  fundingHourly: m.fundingHourly,
+  oiBalanceFee: '0.02% (vs 0.035% standard)'
+})));
+"
+```
+
+Or prompt your MCP-connected AI agent (48 keyless tools):
+> *"Scan BSC mainnet (`chainId 56`) `XFID` markets (`BTC`, `ETH`, `BNB`, `SOL`, `24/7 XAU`) for `longPct` imbalance, `fundingHourly`, and `0.02%` OI-balancing fee windows."*
+
+*Read-only market-structure scanning; zero private key risk; not financial advice.*
+
 ---
 
 ## Included Skills
