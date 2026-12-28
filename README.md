@@ -20,9 +20,16 @@ Ours v1 supports isolated perpetual futures (`OLP` single-market pools and `OLV`
 - **Security-Relevant Contracts (`ours-contracts`, Ours v1)**: https://github.com/oursmemeg-dev/ours-contracts
 - **X (Twitter)**: https://x.com/OursPerp · **Telegram**: https://t.me/ours_meme
 
-> **Testnet Notice**: Currently deployed on **BNB Chain Testnet (`chainId 97`)** with test `USDC` and `tBNB`. All testnet market figures are demonstration data and must not be cited as mainnet trading metrics.
 
 ---
+
+
+## Network Status
+
+| Environment | Chain ID | Web App | API / MCP | Notes |
+|---|---|---|---|---|
+| **BNB Smart Chain Mainnet** | `56` | https://ours.meme | https://api.ours.meme | **Live** — Ours v1, 5 Pyth perpetual markets (`BTC`, `ETH`, `BNB`, `SOL`, `24/7 XAU Gold`), `OLP` & `OLV`, `0.02%` / `0.035%` balanced fee |
+| **BNB Smart Chain Testnet** | `97` | https://test.ours.meme | https://devapi.ours.meme | Free `10,000,000 Test USDC` zero-risk sandbox |
 
 ## Quick Install (`skills.sh` / Agent Skills)
 
